@@ -44,3 +44,36 @@ Autobasher.xml
 
 - automatically hits targets as soon as `keneanung.bashing.targetList` gets populated with new targets (like upon walking or as monster enters the room). It does **NOT** automatically walks and bash around without the user's input.
 - toggle it on/off by using `kb auto` or `kconfig bashing auto`.
+
+## DragonAttackStrategy.lua
+
+This standalone Dragon strategy requires Bashing v1.10 or later and GMCP.
+Download [DragonAttackStrategy.lua](DragonAttackStrategy.lua), add it through
+`kconfig bashing` using **Add new file**, and reload your Mudlet profile. In
+Dragon form, select it with `kconfig bashing attackstrat dragon`. Turn off
+**Automatic razing** for that Dragon class if you want the strategy to handle
+shields with Blast through the normal attack slot.
+
+The strategy maintains dragonbreath, selects Blast against a shield when breath
+is ready, and chooses between Gut and Incantation on unshielded targets.
+It returns commands through Bashing's strategy API and requires no QeMistry
+adapter. Each queue integration controls when it asks for the next command.
+
+On first selecting a denizen during a room visit, the plugin sends one free
+`consider <id>` alongside normal bashing. If your artifact reveals physical
+cutting resistance, the plugin switches to Incantation. If the response gives
+no resistance information, it continues with Gut and does not repeat Consider
+for that ID. Observations are in memory for the current room visit.
+
+Other Lua scripts can provide an observation for a denizen in the current room.
+
+```lua
+keneanung.dragonBashing.recordResistance(denizenId, "physical cutting", true)
+```
+
+Pass `false` for known non-resistance or `nil` to remove the observation. Updating
+the observation for the selected target refreshes the pending damage alias.
+A different local strategy registered as `dragon` should be disabled before
+loading this example.
+
+Run `lua5.1 tests/dragon-attack-strategy.lua` to exercise the plugin without a game connection.
