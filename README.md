@@ -56,8 +56,7 @@ shields with Blast through the normal attack slot.
 
 The strategy maintains dragonbreath, selects Blast against a shield when breath
 is ready, and chooses between Gut and Incantation on unshielded targets.
-It returns commands through Bashing's strategy API and requires no QeMistry
-adapter. Each queue integration controls when it asks for the next command.
+It returns commands through Bashing's strategy API.
 
 On first selecting a denizen during a room visit, the plugin sends one free
 `consider <id>` alongside normal bashing. If your artifact reveals physical
