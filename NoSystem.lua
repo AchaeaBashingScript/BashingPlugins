@@ -12,9 +12,9 @@ keneanung.bashing.systems.none = {
 		send("cq all")
 	end,
 	
-	flee = function()
+	flee = function(command)
 		keneanung.bashing.systems.none.stopAttack()
-		send("queue prepend eqbal " .. keneanung.bashing.fleeDirection)
+		send("queue prepend eqbal " .. (command or keneanung.bashing.fleeDirection))
 	end,
 	
 	warnFlee = function(avg)
@@ -35,12 +35,20 @@ keneanung.bashing.systems.none = {
 	setup = function()
 		keneanung.bashing.systems.none.queueTrigger = tempRegexTrigger("^\\[System\\]: Running queued eqbal command: (?:KENEANUNGKI|KENEANUNGRA)",
 			[[
-			local system = keneanung.bashing.getSystem()
+			local bashing = keneanung.bashing
+			local system = bashing.getSystem and bashing.getSystem() or bashing.systems[bashing.configuration.system]
 			keneanung.bashing.attacks = keneanung.bashing.attacks + 1
 			local avgDmg = keneanung.bashing.damage / keneanung.bashing.attacks
 			local avgHeal = keneanung.bashing.healing / keneanung.bashing.attacks
 			
 			local estimatedDmg = avgDmg * 2 - avgHeal
+
+			if bashing.evaluateFlee then
+				if not bashing.evaluateFlee(estimatedDmg, system) then
+					send("queue add eqbal keneanungki", false)
+				end
+				return
+			end
 
 			local fleeat = keneanung.bashing.calcFleeValue(keneanung.bashing.configuration.fleeing)
 
